@@ -90,6 +90,7 @@ The board does **not** add issues automatically, so you always add them yourself
 | `Status` field | `PVTSSF_lAHOAJGYcM4Bwxr4zhusnqw` |
 | `Todo` option | `f75ad846` |
 | `In Progress` option | `47fc9ee4` |
+| `In Review` option | `fb46f0d9` |
 | `Done` option | `98236657` |
 
 The card's column must follow the state of the work:
@@ -97,7 +98,8 @@ The card's column must follow the state of the work:
 | State of the work | Column | Who sets it |
 |---|---|---|
 | The issue exists, but work hasn't started | `Todo` | You, when you create the issue or find one that isn't on the board |
-| The branch exists and work is ongoing, including while the PR is open and awaiting review | `In Progress` | You, as soon as you create or check out the issue's branch |
+| The branch exists and work is ongoing, including while you address review feedback on an open PR | `In Progress` | You, as soon as you create or check out the issue's branch, and again when you start on review feedback |
+| The PR is open and waiting for review, with nothing left for you to do | `In Review` | You, right after opening the PR, and again after pushing fixes for review feedback |
 | The PR is merged or the issue is closed | `Done` | GitHub's built-in project workflows. **Never set `Done` yourself.** It would auto-close the issue before the work is merged. |
 
 To add an issue to the board and set its column, run the two commands below. `item-add` is idempotent and returns the existing item when the issue is already on the board, so it's safe to run every time.
@@ -133,7 +135,9 @@ If these IDs stop working (because the board or field was recreated), look them 
 
    Closes #<n>"
    ```
-   The issue's card is the only card for the work, so don't add the PR to the board separately. GitHub shows the PR in the card's *Linked pull requests* field. Before you finish, confirm that the card is in `In Progress`:
+   Then **move the issue's card to `In Review`**. The issue's card is the only card for the work, so don't add the PR to the board separately. GitHub shows the PR in the card's *Linked pull requests* field.
+
+   Opening a PR can trigger GitHub's *Pull request linked to issue* workflow, which may move the card back to `In Progress` a few seconds later. So before you finish, confirm the card is in `In Review`, and set it again if it isn't:
    ```bash
    gh project item-list 20 --owner JAYSH89 --format json -q '.items[] | select(.content.number == <n>) | .status'
    ```
