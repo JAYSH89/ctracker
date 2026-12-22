@@ -273,7 +273,7 @@ val counterModule = module { viewModelOf(::CounterViewModel) }
    - `androidx.lifecycle:lifecycle-viewmodel-compose`
    - `androidx.lifecycle:lifecycle-runtime-compose`
    - `io.insert-koin:koin-androidx-compose` (plus `koin-bom` if the project uses BOMs)
-2. Make sure a Koin module exists and is loaded in `startKoin { modules(...) }` (in the `Application` class), and register the new ViewModel with `viewModelOf(::XxxViewModel)`.
+2. Make sure a Koin module exists and is loaded in `startKoin { modules(...) }` (in the `Application` class), and register the new ViewModel with `viewModelOf(::XxxViewModel)`. The feature module must be included in the root `appModule` and covered by `KoinModulesTest` (see the `android-unit-test` skill).
 3. Put the screen in a feature package (e.g. `ui/<feature>/`), using the project's own theme in the preview.
 
 ## Final checklist

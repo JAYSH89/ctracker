@@ -73,6 +73,8 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.kotest)
+    testImplementation(libs.kotest.assertions.arrow)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
