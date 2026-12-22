@@ -50,7 +50,7 @@ Skills contain the project's binding conventions. Invoke the matching skill **be
 
 | Skill | Invoke when |
 |---|---|
-| `android-screen-ui` | Whenever you create, scaffold or restructure a Compose screen or its ViewModel. It defines the `Screen`/`ScreenContent` split, the State/Event/Effect types, `onEvent` dispatch and previews. Import the theme from `nl.jaysh.ctracker.core.ui.theme.CtrackerTheme`. |
+| `android-screen-ui` | Whenever you create, scaffold or restructure a Compose screen or its ViewModel. It defines the `Screen`/`ScreenContent` split, the State/Event/Effect types, `onEvent` dispatch and previews. |
 | `android-cli` | When you need to run the app on an emulator or device, take screenshots, inspect the UI layout, render Compose previews, manage SDK components or look up official Android documentation. |
 | `git-commit` | Every time you commit. Use it after each logical unit of work, and only once all acceptance criteria in §5 are met. |
 | `android-skills:navigation-3` | When adding or changing navigation between screens, destinations, the back stack or deep links. |
@@ -76,11 +76,43 @@ No work is complete until **all** of the following are true:
 
 Report results honestly. If something can't be made to pass, say so and quote the failing output rather than claiming the work is done.
 
-## 6. Git workflow
+## 6. Git and project board workflow
 
-All work is tracked as GitHub issues on the project board (repo `JAYSH89/ctracker`). Use the GitHub CLI (`gh`) for every GitHub operation.
+All work is tracked as GitHub issues in repo `JAYSH89/ctracker`, and **every issue you work on or create must be on the project board** [ctracker (project 20)](https://github.com/users/JAYSH89/projects/20), in the column that matches the state of the work. Use the GitHub CLI (`gh`) for every GitHub operation. Board commands need the `project` token scope. If `gh` reports it missing, ask the user to run `gh auth refresh -s project`.
 
-1. **Find the GitHub issue.** The prompt gives an issue number or URL. Otherwise, find the matching issue with `gh issue list` and `gh issue view <n>`. If no matching issue exists, **stop and ask the user**. Never invent an issue number, and never create an issue unless asked.
+### Project board
+
+The board does **not** add issues automatically, so you always add them yourself. These are the IDs to use:
+
+| What | ID |
+|---|---|
+| Project (number 20, owner `JAYSH89`) | `PVT_kwHOAJGYcM4Bwxr4` |
+| `Status` field | `PVTSSF_lAHOAJGYcM4Bwxr4zhusnqw` |
+| `Todo` option | `f75ad846` |
+| `In Progress` option | `47fc9ee4` |
+| `In Review` option | `fb46f0d9` |
+| `Done` option | `98236657` |
+
+The card's column must follow the state of the work:
+
+| State of the work | Column | Who sets it |
+|---|---|---|
+| The issue exists, but work hasn't started | `Todo` | You, when you create the issue or find one that isn't on the board |
+| The branch exists and work is ongoing, including while you address review feedback on an open PR | `In Progress` | You, as soon as you create or check out the issue's branch, and again when you start on review feedback |
+| The PR is open and waiting for review, with nothing left for you to do | `In Review` | You, right after opening the PR, and again after pushing fixes for review feedback |
+| The PR is merged or the issue is closed | `Done` | GitHub's built-in project workflows. **Never set `Done` yourself.** It would auto-close the issue before the work is merged. |
+
+To add an issue to the board and set its column, run the two commands below. `item-add` is idempotent and returns the existing item when the issue is already on the board, so it's safe to run every time.
+```bash
+ITEM_ID=$(gh project item-add 20 --owner JAYSH89 --url https://github.com/JAYSH89/ctracker/issues/<n> --format json -q .id)
+gh project item-edit --project-id PVT_kwHOAJGYcM4Bwxr4 --id "$ITEM_ID" \
+  --field-id PVTSSF_lAHOAJGYcM4Bwxr4zhusnqw --single-select-option-id <option-id>
+```
+If these IDs stop working (because the board or field was recreated), look them up again with `gh project field-list 20 --owner JAYSH89 --format json`, and tell the user that this section is out of date.
+
+### Steps
+
+1. **Find the GitHub issue.** The prompt gives an issue number or URL. Otherwise, find the matching issue with `gh issue list` and `gh issue view <n>`. If no matching issue exists, **stop and ask the user**. Never invent an issue number, and only create an issue when the user asks you to. Whenever you create an issue, add it to the board **right away** in `Todo`.
 2. **Create a branch linked to the issue**, off `develop`, with this name:
    ```
    feature/<issue-number>-<issue-title-slug>
@@ -93,12 +125,20 @@ All work is tracked as GitHub issues on the project board (repo `JAYSH89/ctracke
    gh issue develop <n> --base develop --name feature/<n>-<issue-title-slug> --checkout
    ```
    Before creating a branch, check for an existing one with `gh issue develop <n> --list`. If the issue already has a linked branch, check that one out and continue on it.
+
+   Then **move the issue's card to `In Progress`**, adding it to the board first if it isn't there yet.
 3. **Commit after each logical unit of work** with the `git-commit` skill, making one or more commits. Commit **only** when every criterion in §5 is met. Never commit while the build is failing or tests for the task are failing, and never bypass hooks (`--no-verify`).
-4. **When the task is complete**, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue and the project board, and closes the issue when the PR is merged.
+4. **When the task is complete**, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue, and on merge GitHub closes the issue and moves its card to `Done`.
    ```bash
    git push -u origin HEAD
    gh pr create --base develop --title "<issue title>" --body "<summary>
 
    Closes #<n>"
+   ```
+   Then **move the issue's card to `In Review`**. The issue's card is the only card for the work, so don't add the PR to the board separately. GitHub shows the PR in the card's *Linked pull requests* field.
+
+   Opening a PR can trigger GitHub's *Pull request linked to issue* workflow, which may move the card back to `In Progress` a few seconds later. So before you finish, confirm the card is in `In Review`, and set it again if it isn't:
+   ```bash
+   gh project item-list 20 --owner JAYSH89 --format json -q '.items[] | select(.content.number == <n>) | .status'
    ```
 5. **Never** merge a pull request, push directly to `develop` or `master`, or force-push a branch other people may be using.

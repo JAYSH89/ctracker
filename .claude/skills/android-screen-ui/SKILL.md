@@ -183,7 +183,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import nl.jaysh.ctracker.ui.theme.CtrackerTheme
+import nl.jaysh.ctracker.core.ui.theme.CtrackerTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
