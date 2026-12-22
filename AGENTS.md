@@ -44,6 +44,18 @@ The app is **local-first**. The on-device database is the source of truth. A bac
 - For collections in UI state, prefer `kotlinx.collections.immutable`. If it isn't in the catalog yet, add it there.
 - Keep code warning-free. Lint runs as part of the build gate (see §5).
 
+### Comments
+
+- Don't add comments that restate what the code, its file or its surroundings already make clear. This applies to every file you touch: Kotlin, Gradle scripts, the version catalog, CI workflows, XML and other config.
+- Never add comments that explain a choice you made, describe what a step does when its name or command already says so, or point to work planned elsewhere. For example, don't put this above a CI step that runs `./gradlew testDebugUnitTest`:
+  ```yaml
+  # Fast feedback for PRs into develop: compile the debug variant and run
+  # its unit tests. The full ./gradlew build (release, R8, lint) belongs
+  # in the master/release workflow.
+  ```
+  Put that kind of reasoning in the commit message or PR description instead.
+- Only comment on what a reader can't work out from the code and its context, such as a non-obvious workaround or a link to the bug it works around.
+
 ## 4. Skills — when to invoke them
 
 Skills contain the project's binding conventions. Invoke the matching skill **before** writing code for that kind of work, and follow it exactly.

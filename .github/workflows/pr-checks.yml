@@ -30,9 +30,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # Fast feedback for PRs into develop: compile the debug variant and run
-      # its unit tests. The full ./gradlew build (release, R8, lint) belongs
-      # in the master/release workflow.
       - name: Debug unit tests
         run: ./gradlew testDebugUnitTest
 
