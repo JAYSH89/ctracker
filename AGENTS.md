@@ -28,7 +28,7 @@ The app is **local-first**. The on-device database is the source of truth. A bac
 - UI: Jetpack Compose and Material 3. The theme is `CtrackerTheme` in `nl.jaysh.ctracker.core.ui.theme`.
 - DI: Koin (`koin-android`, `koin-compose`, `koin-compose-viewmodel`, `koin-annotations`).
 - Persistence: Room, with its annotation processing done by KSP.
-- Tests: JUnit4 with kotest assertions (`kotest-assertions-core`) and `koin-test`. Instrumented tests use Compose UI test and Espresso.
+- Tests: local unit tests use JUnit 5 (Jupiter) with kotest assertions (`kotest-assertions-core`), MockK for mocking, Turbine for testing `Flow`s, `kotlinx-coroutines-test` and `koin-test-junit5`. Instrumented tests stay on JUnit4, because Compose UI test and Espresso need it.
 - Tooling: AGP 9.5, Kotlin 2.5, Java 25, minSdk 30, compile/target SDK 37.
 - Dependencies are declared **only** in the version catalog `gradle/libs.versions.toml` and referenced through `libs.*`. Never hard-code coordinates in `build.gradle.kts`.
 
