@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: build
+  unit-tests:
+    name: unit-tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,15 +30,16 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # Same gate as the Definition of Done in AGENTS.md: compiles debug and
-      # release (including R8), runs all unit tests and runs Android lint.
-      - name: Build, lint and unit test
-        run: ./gradlew build --continue
+      # Fast feedback for PRs into develop: compile the debug variant and run
+      # its unit tests. The full ./gradlew build (release, R8, lint) belongs
+      # in the master/release workflow.
+      - name: Debug unit tests
+        run: ./gradlew testDebugUnitTest
 
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: reports
-          path: app/build/reports/
+          name: test-reports
+          path: app/build/reports/tests/
           if-no-files-found: ignore
