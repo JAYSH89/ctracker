@@ -28,7 +28,7 @@ The app is **local-first**. The on-device database is the source of truth. A bac
 - UI: Jetpack Compose and Material 3. The theme is `CtrackerTheme` in `nl.jaysh.ctracker.core.ui.theme`.
 - DI: Koin (`koin-android`, `koin-compose`, `koin-compose-viewmodel`, `koin-annotations`).
 - Persistence: Room, with its annotation processing done by KSP.
-- Tests: JUnit4 with kotest assertions (`kotest-assertions-core`) and `koin-test`. Instrumented tests use Compose UI test and Espresso.
+- Tests: local unit tests use JUnit 5 (Jupiter) with kotest assertions (`kotest-assertions-core`), MockK for mocking, Turbine for testing `Flow`s, `kotlinx-coroutines-test` and `koin-test-junit5`. Instrumented tests stay on JUnit4, because Compose UI test and Espresso need it.
 - Tooling: AGP 9.5, Kotlin 2.5, Java 25, minSdk 30, compile/target SDK 37.
 - Dependencies are declared **only** in the version catalog `gradle/libs.versions.toml` and referenced through `libs.*`. Never hard-code coordinates in `build.gradle.kts`.
 
@@ -43,6 +43,18 @@ The app is **local-first**. The on-device database is the source of truth. A bac
 - Use idiomatic, functional Kotlin: expression bodies where possible, immutable `val` data, no `var`, and no mutable collections in public APIs.
 - For collections in UI state, prefer `kotlinx.collections.immutable`. If it isn't in the catalog yet, add it there.
 - Keep code warning-free. Lint runs as part of the build gate (see §5).
+
+### Comments
+
+- Don't add comments that restate what the code, its file or its surroundings already make clear. This applies to every file you touch: Kotlin, Gradle scripts, the version catalog, CI workflows, XML and other config.
+- Never add comments that explain a choice you made, describe what a step does when its name or command already says so, or point to work planned elsewhere. For example, don't put this above a CI step that runs `./gradlew testDebugUnitTest`:
+  ```yaml
+  # Fast feedback for PRs into develop: compile the debug variant and run
+  # its unit tests. The full ./gradlew build (release, R8, lint) belongs
+  # in the master/release workflow.
+  ```
+  Put that kind of reasoning in the commit message or PR description instead.
+- Only comment on what a reader can't work out from the code and its context, such as a non-obvious workaround or a link to the bug it works around.
 
 ## 4. Skills — when to invoke them
 
