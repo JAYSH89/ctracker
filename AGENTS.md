@@ -28,7 +28,7 @@ The app is **local-first**. The on-device database is the source of truth. A bac
 - UI: Jetpack Compose and Material 3. The theme is `CtrackerTheme` in `nl.jaysh.ctracker.core.ui.theme`.
 - DI: Koin (`koin-android`, `koin-compose`, `koin-compose-viewmodel`, `koin-annotations`).
 - Persistence: Room, with its annotation processing done by KSP.
-- Tests: local unit tests use JUnit 5 (Jupiter) with kotest assertions (`kotest-assertions-core`), MockK for mocking, Turbine for testing `Flow`s, `kotlinx-coroutines-test` and `koin-test-junit5`. Instrumented tests stay on JUnit4, because Compose UI test and Espresso need it.
+- Tests: local unit tests use JUnit 5 (Jupiter) with kotest assertions (`kotest-assertions-core`, `kotest-assertions-arrow`), property-based tests with `kotest-property`, MockK for mocking, Turbine for testing `Flow`s, `kotlinx-coroutines-test` and `koin-test-junit5`. Instrumented tests stay on JUnit4, because Compose UI test and Espresso need it.
 - Tooling: AGP 9.5, Kotlin 2.5, Java 25, minSdk 30, compile/target SDK 37.
 - Dependencies are declared **only** in the version catalog `gradle/libs.versions.toml` and referenced through `libs.*`. Never hard-code coordinates in `build.gradle.kts`.
 
@@ -63,6 +63,7 @@ Skills contain the project's binding conventions. Invoke the matching skill **be
 | Skill | Invoke when |
 |---|---|
 | `android-screen-ui` | Whenever you create, scaffold or restructure a Compose screen or its ViewModel. It defines the `Screen`/`ScreenContent` split, the State/Event/Effect types, `onEvent` dispatch and previews. |
+| `android-unit-test` | Whenever you write, change or review a local unit test (`app/src/test`), for any class or function, and whenever you add or change a Koin module. It defines the adversarial approach, the mandatory boundary and hostile inputs, fakes over mocks, given-when-then naming and the Koin graph test. |
 | `android-cli` | When you need to run the app on an emulator or device, take screenshots, inspect the UI layout, render Compose previews, manage SDK components or look up official Android documentation. |
 | `git-commit` | Every time you commit. Use it after each logical unit of work, and only once all acceptance criteria in §5 are met. |
 | `android-skills:navigation-3` | When adding or changing navigation between screens, destinations, the back stack or deep links. |
