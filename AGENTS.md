@@ -1,0 +1,104 @@
+# ctracker — Agent Instructions
+
+These instructions apply to every agent working in this repository. `CLAUDE.md` is a symlink to this file.
+
+## 1. Project overview
+
+ctracker is an Android calorie tracker written in Kotlin with Jetpack Compose. Users track their daily caloric intake by logging the meals they eat throughout the day, and the app shows a running total per day.
+
+Users own their data. They **create, update and delete** their own meals, and every one of those operations must work completely without a network connection.
+
+## 2. Offline-first rules (non-negotiable)
+
+The app is **local-first**. The on-device database is the source of truth. A backend sync is planned but **not built yet**.
+
+- **Room is the single source of truth.** The UI observes `Flow`s exposed by repositories, which read from Room. The UI never waits on the network.
+- **Every create, update and delete works offline** and is written to Room straight away. A user action never fails, and never shows a loading state, because there is no connection.
+- **Design the schema to be sync-ready** so that adding sync later needs no breaking migration:
+  - Primary keys are UUID strings generated on the device, never auto-increment integers.
+  - Every syncable entity has `createdAt` and `updatedAt` timestamps (UTC epoch millis), set by the repository.
+  - Deletes are **soft deletes**: set a `deletedAt` timestamp. Every user-facing query filters out soft-deleted rows.
+  - Store calendar days in a timezone-safe way (e.g. `LocalDate` as epoch day through a Room `TypeConverter`), so a meal stays on the day the user logged it.
+- **No networking yet.** Don't add HTTP clients, the `INTERNET` permission, sync workers or remote data sources unless a task explicitly asks for them.
+- **Schema changes always need a Room migration.** Never use `fallbackToDestructiveMigration`, because it deletes user data. Keep `exportSchema = true` and commit the exported schema JSON files.
+
+## 3. Tech stack and project facts
+
+- Single Gradle module: `:app`. Package and namespace: `nl.jaysh.ctracker`.
+- UI: Jetpack Compose and Material 3. The theme is `CtrackerTheme` in `nl.jaysh.ctracker.core.ui.theme`.
+- DI: Koin (`koin-android`, `koin-compose`, `koin-compose-viewmodel`, `koin-annotations`).
+- Persistence: Room, with its annotation processing done by KSP.
+- Tests: JUnit4 with kotest assertions (`kotest-assertions-core`) and `koin-test`. Instrumented tests use Compose UI test and Espresso.
+- Tooling: AGP 9.5, Kotlin 2.5, Java 25, minSdk 30, compile/target SDK 37.
+- Dependencies are declared **only** in the version catalog `gradle/libs.versions.toml` and referenced through `libs.*`. Never hard-code coordinates in `build.gradle.kts`.
+
+### Architecture
+
+- Layering: Compose screen → ViewModel → repository interface → Room DAO.
+- ViewModels never touch DAOs directly. They depend on repository interfaces, which Koin injects.
+- All database work happens off the main thread, through `suspend` DAO functions or `Flow` queries.
+
+### Code style
+
+- Use idiomatic, functional Kotlin: expression bodies where possible, immutable `val` data, no `var`, and no mutable collections in public APIs.
+- For collections in UI state, prefer `kotlinx.collections.immutable`. If it isn't in the catalog yet, add it there.
+- Keep code warning-free. Lint runs as part of the build gate (see §5).
+
+## 4. Skills — when to invoke them
+
+Skills contain the project's binding conventions. Invoke the matching skill **before** writing code for that kind of work, and follow it exactly.
+
+| Skill | Invoke when |
+|---|---|
+| `android-screen-ui` | Whenever you create, scaffold or restructure a Compose screen or its ViewModel. It defines the `Screen`/`ScreenContent` split, the State/Event/Effect types, `onEvent` dispatch and previews. Import the theme from `nl.jaysh.ctracker.core.ui.theme.CtrackerTheme`. |
+| `android-cli` | When you need to run the app on an emulator or device, take screenshots, inspect the UI layout, render Compose previews, manage SDK components or look up official Android documentation. |
+| `git-commit` | Every time you commit. Use it after each logical unit of work, and only once all acceptance criteria in §5 are met. |
+| `android-skills:navigation-3` | When adding or changing navigation between screens, destinations, the back stack or deep links. |
+| `android-skills:edge-to-edge` | When a screen deals with system bar insets, or content is drawn under, or hidden by, the status or navigation bar. |
+| `android-skills:testing-setup` | When adding test infrastructure or introducing a new kind of test (unit, Compose UI, screenshot, end-to-end) that the project doesn't have yet. |
+| `android-skills:jetpack-compose-performance` | When diagnosing jank, dropped frames or excess recomposition, or optimizing list-heavy screens such as the daily meal list. |
+| `android-skills:anr-audit-and-fix` | When auditing code for main-thread blocking (e.g. database access on the UI thread) or triaging an ANR stack dump. |
+| `android-skills:r8-analyzer` | When changing keep rules (`app/src/main/keepRules/`) or release optimization settings, or investigating a crash that only happens in release builds. |
+| `android-skills:agp-9-upgrade` | When bumping the Android Gradle Plugin version or migrating Gradle build configuration to new AGP APIs. |
+| `android-skills:adaptive` | When a screen needs to work on tablets, foldables, in landscape, or in multi-window mode. |
+
+## 5. Acceptance criteria (Definition of Done)
+
+No work is complete until **all** of the following are true:
+
+1. **The Gradle build passes for all modules.** Run this from the repository root:
+   ```bash
+   ./gradlew build
+   ```
+   It compiles every module and variant and runs unit tests and Android lint. This applies to **every change, however small**, including Gradle, resource and documentation changes. If the build fails, the work is **not complete**. Fix the cause, don't stop there, and never report success.
+2. **All tests pass.** This covers the tests the task adds or touches and every existing test. Never delete, skip (`@Ignore`), or weaken a test or its assertions to get a green build.
+3. **The task's own acceptance criteria are met.** Requirements from the prompt or the GitHub work item come **on top of** these project-level criteria, never instead of them.
+
+Report results honestly. If something can't be made to pass, say so and quote the failing output rather than claiming the work is done.
+
+## 6. Git workflow
+
+All work is tracked as GitHub issues on the project board (repo `JAYSH89/ctracker`). Use the GitHub CLI (`gh`) for every GitHub operation.
+
+1. **Find the GitHub issue.** The prompt gives an issue number or URL. Otherwise, find the matching issue with `gh issue list` and `gh issue view <n>`. If no matching issue exists, **stop and ask the user**. Never invent an issue number, and never create an issue unless asked.
+2. **Create a branch linked to the issue**, off `develop`, with this name:
+   ```
+   feature/<issue-number>-<issue-title-slug>
+   ```
+   To make the slug, lowercase the issue title, replace every run of non-alphanumeric characters with a single `-`, and trim leading and trailing `-`. For example, issue #1 "create system prompt markdown file" becomes `feature/1-create-system-prompt-markdown-file`.
+
+   Create the branch with `gh issue develop`, not plain `git checkout -b`, so it shows up in the issue's *Development* section:
+   ```bash
+   git fetch origin
+   gh issue develop <n> --base develop --name feature/<n>-<issue-title-slug> --checkout
+   ```
+   Before creating a branch, check for an existing one with `gh issue develop <n> --list`. If the issue already has a linked branch, check that one out and continue on it.
+3. **Commit after each logical unit of work** with the `git-commit` skill, making one or more commits. Commit **only** when every criterion in §5 is met. Never commit while the build is failing or tests for the task are failing, and never bypass hooks (`--no-verify`).
+4. **When the task is complete**, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue and the project board, and closes the issue when the PR is merged.
+   ```bash
+   git push -u origin HEAD
+   gh pr create --base develop --title "<issue title>" --body "<summary>
+
+   Closes #<n>"
+   ```
+5. **Never** merge a pull request, push directly to `develop` or `master`, or force-push a branch other people may be using.
