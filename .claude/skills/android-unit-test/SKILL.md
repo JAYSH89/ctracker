@@ -51,7 +51,7 @@ Dispatcher setup, Turbine patterns, fake templates and the Koin test are in [cor
 
 ## 4. Test doubles: fakes over mocks
 
-1. **Fake first.** Hand-write an in-memory fake of the repository or collaborator interface, backed by `MutableStateFlow`. Give it script methods for the hostile responses: `failWith(error)`, `neverEmit()`, `emit(values)`, and recorded calls exposed read-only. Shared fakes live in `app/src/test/java/nl/jaysh/ctracker/<feature>/fake/`.
+1. **Fake first.** Hand-write an in-memory fake of the repository or collaborator interface, backed by `MutableStateFlow`. Give it script methods for the hostile responses: `failWith(error)`, `neverEmit()`, `emit(values)`, and recorded calls exposed read-only. A shared fake lives in a `fake` sub-package that mirrors the package of the interface it fakes, e.g. `FakeMealRepository` in `app/src/test/java/nl/jaysh/ctracker/core/data/repositories/fake/` (package structure: `android-project-architecture`).
 2. **MockK only** when a fake is impractical (a large third-party interface) or when the interaction itself is the contract (exactly one call, never called). Then use `coVerify(exactly = n)` + `confirmVerified`.
 3. Never use `mockk(relaxed = true)`: it answers every unexpected call with a default and so hides bugs. Never mock the SUT, data classes or value types. Never write a test whose only assertion is that a mock returned what you told it to return.
 
@@ -136,7 +136,7 @@ When asked to review tests, or when touching an existing test file, check for th
 `CalorieInputParser.parse(input: String): Either<CalorieInputError, Int>` accepts a whole number from 0 to `MAX_CALORIES` (10 000).
 
 ```kotlin
-package nl.jaysh.ctracker.meal
+package nl.jaysh.ctracker.features.meal.domain
 
 import io.kotest.assertions.arrow.core.shouldBeLeft
 import io.kotest.assertions.arrow.core.shouldBeRight

@@ -7,9 +7,13 @@ description: Use when creating, scaffolding, or restructuring a Jetpack Compose 
 
 This skill does one thing: it creates the **structure** of a Compose screen (files, names, wiring between the UI and the ViewModel). Visual design, theming and business logic are out of scope. Leave TODOs for those parts or follow other instructions.
 
+It covers the presentation layer only. Which package the screen goes in, and what the ViewModel may depend on, is defined by the `android-project-architecture` skill. Invoke that first.
+
 The UI layer stays as dumb as possible. It renders one state and reports what the user did. Deciding what that means is the ViewModel's job.
 
 ## Files per screen (example: `Counter`)
+
+Both files live in `features/counter/presentation/`. For an overview → detail feature, each screen gets its own package: `features/<feature>/presentation/overview/` and `features/<feature>/presentation/detail/`.
 
 | File | Contains |
 |---|---|
@@ -85,11 +89,19 @@ The ViewModel, State and Event are always present. **Only add the Effect when th
   ```
 - Name the private handler after the event, without the type prefix, in lowerCamelCase (`OnIncrementButtonClick` → `onIncrementButtonClick()`).
 
-### 7. Code style
+### 7. ViewModel dependencies
+- The ViewModel receives its dependencies through its constructor, and Koin injects them.
+- Data comes from repository **interfaces** in `core.data.repositories`, never from a DAO, the database, a Room entity or a `*Impl`:
+  ```kotlin
+  class FoodOverviewViewModel(private val foodRepository: FoodRepository) : ViewModel()
+  ```
+- A composable that another feature also needs is not imported from this feature. Move it to `core.shared.composables` (see `android-project-architecture`).
+
+### 8. Code style
 - Use **expression bodies** (`fun x() = ...`) for functions and composables whose body is a single expression. A block body is fine only when multiple statements are needed (e.g. the public screen, which collects state and effects).
 - Prefer a **functional** style: `copy`, `map`, `filter`, `fold`, `let`, immutable data, and no `var` or mutable collections. Use imperative code only when it is clearly easier to read.
 
-### 8. Previews of `CounterScreenContent`
+### 9. Previews of `CounterScreenContent`
 - The private Content composable **always** gets previews. Preview `CounterScreenContent`, never the public `CounterScreen` (it needs a ViewModel and Koin).
 - Add **one preview per state** the screen can be in:
   - `sealed interface` state: at least one instance of every subtype (e.g. `Loading`, `Content`, `Error`).
@@ -103,7 +115,7 @@ The ViewModel, State and Event are always present. **Only add the Effect when th
 
 `CounterViewModel.kt`
 ```kotlin
-package nl.jaysh.ctracker.ui.counter
+package nl.jaysh.ctracker.features.counter.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -162,7 +174,7 @@ This example needs all four declarations because the back button triggers naviga
 
 `CounterScreen.kt`
 ```kotlin
-package nl.jaysh.ctracker.ui.counter
+package nl.jaysh.ctracker.features.counter.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -262,8 +274,10 @@ private class TransactionsScreenStatePreviewProvider : PreviewParameterProvider<
 }
 ```
 
-Register the ViewModel in the feature's Koin module:
+Register the ViewModel in the feature's Koin module, `features/counter/di/CounterModule.kt`:
 ```kotlin
+package nl.jaysh.ctracker.features.counter.di
+
 val counterModule = module { viewModelOf(::CounterViewModel) }
 ```
 
@@ -273,12 +287,14 @@ val counterModule = module { viewModelOf(::CounterViewModel) }
    - `androidx.lifecycle:lifecycle-viewmodel-compose`
    - `androidx.lifecycle:lifecycle-runtime-compose`
    - `io.insert-koin:koin-androidx-compose` (plus `koin-bom` if the project uses BOMs)
-2. Make sure a Koin module exists and is loaded in `startKoin { modules(...) }` (in the `Application` class), and register the new ViewModel with `viewModelOf(::XxxViewModel)`. The feature module must be included in the root `appModule` and covered by `KoinModulesTest` (see the `android-unit-test` skill).
-3. Put the screen in a feature package (e.g. `ui/<feature>/`), using the project's own theme in the preview.
+2. Register the new ViewModel with `viewModelOf(::XxxViewModel)` in the feature's module in `features/<feature>/di/`. That module must be included in the root `nl.jaysh.ctracker.di.appModule`, which is the only module loaded by `startKoin`, and must be covered by `KoinModulesTest` (see the `android-unit-test` skill).
+3. Put the screen in `features/<feature>/presentation/`, or in `presentation/overview/` and `presentation/detail/` for an overview → detail feature (see `android-project-architecture`). Use the project's own theme in the preview.
 
 ## Final checklist
 
-- [ ] Two files: `XxxScreen.kt` and `XxxViewModel.kt`. State, Event and Effect are all in the ViewModel file.
+- [ ] Two files: `XxxScreen.kt` and `XxxViewModel.kt` in the feature's `presentation` package (or its `overview`/`detail` sub-package). State, Event and Effect are all in the ViewModel file.
+- [ ] The ViewModel's data dependencies are repository interfaces passed to its constructor. It has no DAO, database, entity or `*Impl`, and nothing is imported from another feature.
+- [ ] The ViewModel is registered in `features/<feature>/di/`, and that module is included in `nl.jaysh.ctracker.di.appModule`.
 - [ ] The ViewModel file is ordered: ViewModel class → State → Event → Effect.
 - [ ] State and Event are always present. Effect exists only if the feature needs it, with no empty placeholder.
 - [ ] The public `XxxScreen` only collects state and effects and delegates to the private `XxxScreenContent`.

@@ -68,7 +68,7 @@ With `StandardTestDispatcher`, nothing launched runs until the test yields, thro
 The fake behaves like the real repository's **contract** (it filters by day and hides soft-deleted rows), and it can be scripted to misbehave. Its state is private, and what it recorded is exposed read-only.
 
 ```kotlin
-package nl.jaysh.ctracker.meal.fake
+package nl.jaysh.ctracker.core.data.repositories.fake
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -77,6 +77,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
+import nl.jaysh.ctracker.core.data.repositories.MealRepository
+import nl.jaysh.ctracker.core.shared.domain.Meal
 
 class FakeMealRepository(initial: List<Meal> = emptyList()) : MealRepository {
     private val meals = MutableStateFlow(initial)
