@@ -33,4 +33,4 @@
 ## Workflow follow-up
 
 - Work on GitHub issue #10 "Add onboarding flow" following CLAUDE.md §6, branching off `develop` only after the `setup-koin-di` PR (#9) is merged, and open its PR into `develop`.
-- Archive the change once the PR is merged.
+- Archive the change with `openspec-archive-change` as the last commit of that PR, before opening it.
