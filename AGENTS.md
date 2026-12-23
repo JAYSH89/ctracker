@@ -125,6 +125,15 @@ gh project item-edit --project-id PVT_kwHOAJGYcM4Bwxr4 --id "$ITEM_ID" \
 ```
 If these IDs stop working (because the board or field was recreated), look them up again with `gh project field-list 20 --owner JAYSH89 --format json`, and tell the user that this section is out of date.
 
+### OpenSpec changes take two pull requests
+
+Work planned with OpenSpec lands in two separate PRs, each with its own issue:
+
+1. **Planning PR:** exploring and proposing the change. It contains only the change's artifacts under `openspec/changes/<name>/` (proposal, specs, design, tasks), and no implementation code.
+2. **Implementation PR:** applying the change. It contains the code, the checked-off `tasks.md` and, as its **last commit**, the archived change (`openspec-archive-change`), which moves the change to `openspec/changes/archive/` and syncs its delta specs into `openspec/specs/`. The specs then merge together with the code they describe. If review feedback changes the plan, update the archived artifacts in the same PR.
+
+Never archive a change in a separate PR after its implementation is merged.
+
 ### Steps
 
 1. **Find the GitHub issue.** The prompt gives an issue number or URL. Otherwise, find the matching issue with `gh issue list` and `gh issue view <n>`. If no matching issue exists, **stop and ask the user**. Never invent an issue number, and only create an issue when the user asks you to. Whenever you create an issue, add it to the board **right away** in `Todo`.
@@ -143,7 +152,7 @@ If these IDs stop working (because the board or field was recreated), look them 
 
    Then **move the issue's card to `In Progress`**, adding it to the board first if it isn't there yet.
 3. **Commit after each logical unit of work** with the `git-commit` skill, making one or more commits. Commit **only** when every criterion in §5 is met. Never commit while the build is failing or tests for the task are failing, and never bypass hooks (`--no-verify`).
-4. **When the task is complete**, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue, and on merge GitHub closes the issue and moves its card to `Done`.
+4. **When the task is complete**, and, for an OpenSpec implementation, after the change is archived as the last commit, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue, and on merge GitHub closes the issue and moves its card to `Done`.
    ```bash
    git push -u origin HEAD
    gh pr create --base develop --title "<issue title>" --body "<summary>
