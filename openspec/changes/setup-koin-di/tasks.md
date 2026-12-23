@@ -2,7 +2,7 @@
 
 ## 1. Koin wiring
 
-- [ ] 1.1 Create `nl.jaysh.ctracker.di.appModule` as an empty root `module { }`, ready for `includes(...)`; verify it compiles
+- [ ] 1.1 Invoke `android-project-architecture`, then create `nl.jaysh.ctracker.di.appModule` in `di/AppModule.kt` as an empty root `module { }`, ready for `includes(...)`; verify it compiles
 - [ ] 1.2 Add `CtrackerApplication` calling `startKoin { androidContext(this@CtrackerApplication); modules(appModule) }` and set `android:name=".CtrackerApplication"` in `AndroidManifest.xml`; verify `./gradlew :app:assembleDebug` succeeds
 - [ ] 1.3 Invoke `android-unit-test` and add `app/src/test/java/nl/jaysh/ctracker/di/KoinModulesTest.kt` from the skill's template, verifying `appModule` with only platform `extraTypes`; verify it passes with `./gradlew testDebugUnitTest`
 

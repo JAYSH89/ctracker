@@ -35,6 +35,7 @@ The app is **local-first**. The on-device database is the source of truth. A bac
 ### Architecture
 
 - Layering: Compose screen → ViewModel → repository interface → Room DAO.
+- Package structure and the rules for what may import what are defined in the `android-project-architecture` skill: each feature lives in `features.<feature>` (`presentation`, optional `domain`, `di`), data in `core.data`, shared code in `core.shared`, and the app-wide Koin wiring in the root `di` package. Features never reference each other.
 - ViewModels never touch DAOs directly. They depend on repository interfaces, which Koin injects.
 - All database work happens off the main thread, through `suspend` DAO functions or `Flow` queries.
 
@@ -62,6 +63,7 @@ Skills contain the project's binding conventions. Invoke the matching skill **be
 
 | Skill | Invoke when |
 |---|---|
+| `android-project-architecture` | Whenever you create a feature, or add, move or rename a package, Room entity, DAO, repository, Koin module, or a composable or domain model that another feature might need. It defines the package tree, which packages may import which, and the DI chain. |
 | `android-screen-ui` | Whenever you create, scaffold or restructure a Compose screen or its ViewModel. It defines the `Screen`/`ScreenContent` split, the State/Event/Effect types, `onEvent` dispatch and previews. |
 | `android-unit-test` | Whenever you write, change or review a local unit test (`app/src/test`), for any class or function, and whenever you add or change a Koin module. It defines the adversarial approach, the mandatory boundary and hostile inputs, fakes over mocks, given-when-then naming and the Koin graph test. |
 | `android-cli` | When you need to run the app on an emulator or device, take screenshots, inspect the UI layout, render Compose previews, manage SDK components or look up official Android documentation. |
