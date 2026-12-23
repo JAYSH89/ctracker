@@ -1,4 +1,9 @@
 schema: spec-driven
+context: |
+  Designs and tasks place code according to the android-project-architecture
+  skill: features.<feature>.{presentation,domain,di}, core.data.{local,repositories,di},
+  core.shared.{composables,domain}, and the app-wide Koin wiring in the root di package.
+  Features never reference each other.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

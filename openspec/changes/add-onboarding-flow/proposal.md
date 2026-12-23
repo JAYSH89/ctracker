@@ -38,7 +38,7 @@ None.
 
 ## Impact
 
-- New package `nl.jaysh.ctracker.features.onboarding` (screen, pages, ViewModel, input validation, `Sex` and `ActivityLevel` types).
+- New package `nl.jaysh.ctracker.features.onboarding`, laid out per the `android-project-architecture` skill: `presentation` (screen, pages, ViewModel, input validation), `domain.model` (`Sex`, `ActivityLevel`, `Height`, `Weight`) and `di` (`onboardingModule`).
 - `MainActivity` is changed to host `OnboardingScreen`.
 - Requires `setup-koin-di` to be merged first. That change provides `CtrackerApplication`, the root `appModule` and `KoinModulesTest`. This change adds `onboardingModule` (the ViewModel) and `coreModule` (a `Clock`) to `appModule` and keeps `KoinModulesTest` green.
 - The version catalog may gain `kotlinx-collections-immutable` and `androidx-lifecycle-viewmodel-compose`/`lifecycle-runtime-compose` if they aren't already available.

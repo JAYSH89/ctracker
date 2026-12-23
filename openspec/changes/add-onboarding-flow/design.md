@@ -24,19 +24,24 @@ This is the first screen built with the `android-screen-ui` skill and the first 
 
 ### Package layout
 
+The layout follows the `android-project-architecture` skill.
+
 ```
 nl.jaysh.ctracker
   di/AppModule.kt                  (from setup-koin-di) now includes(coreModule, onboardingModule)
   di/CoreModule.kt                 coreModule = module { single { Clock.systemDefaultZone() } }
   features/onboarding/
-    OnboardingScreen.kt            OnboardingScreen + private OnboardingScreenContent + previews
-    OnboardingViewModel.kt         ViewModel, OnboardingScreenState, OnboardingScreenEvent
-    OnboardingModule.kt            onboardingModule = module { viewModelOf(::OnboardingViewModel) }
-    OnboardingStep.kt              enum of the six steps
-    model/                         Sex, ActivityLevel, Height, Weight
-    input/                         height/weight text filters and parsers, birthday validation
-    pages/                         one stateless composable per step
+    di/OnboardingModule.kt         onboardingModule = module { viewModelOf(::OnboardingViewModel) }
+    domain/model/                  Sex, ActivityLevel, Height, Weight
+    presentation/
+      OnboardingScreen.kt          OnboardingScreen + private OnboardingScreenContent + previews
+      OnboardingViewModel.kt       ViewModel, OnboardingScreenState, OnboardingScreenEvent
+      OnboardingStep.kt            enum of the six steps
+      input/                       height/weight text filters and parsers, birthday validation
+      pages/                       one stateless composable per step
 ```
+
+The answer models live in the feature's `domain` package because only onboarding uses them for now. When the persistence or BMR/TDEE change starts using them from a repository or another feature, they move to `core.shared.domain`.
 
 Each page composable receives only the slice of state it shows and an `onEvent` lambda, so `OnboardingScreenContent` keeps the skill's single-state, single-`onEvent` signature.
 

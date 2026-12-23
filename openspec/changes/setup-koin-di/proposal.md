@@ -7,7 +7,7 @@ Koin is declared in the version catalog but never started, so no class can be in
 ## What Changes
 
 - Add `CtrackerApplication` that starts Koin with the Android context and loads only the root `appModule`, and register it in `AndroidManifest.xml`.
-- Add `nl.jaysh.ctracker.di.appModule` as the single root Koin module. It has no definitions yet. Feature modules are added to its `includes(...)` by later changes.
+- Add `nl.jaysh.ctracker.di.appModule` as the single root Koin module. It has no definitions yet. Later changes add `core.data.di.dataModule` and each feature's `features.<feature>.di` module to its `includes(...)`. It lives in the root `di` package next to `CtrackerApplication`, not in `core`, because `core` never imports a feature (`android-project-architecture`).
 - Add `KoinModulesTest`, which verifies the `appModule` graph, so a missing binding in any future module fails the unit tests instead of crashing at runtime.
 - The app still launches and shows the existing placeholder greeting. There's no user-visible change.
 
