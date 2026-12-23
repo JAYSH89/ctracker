@@ -88,6 +88,7 @@ No work is complete until **all** of the following are true:
    It compiles every module and variant and runs unit tests and Android lint. This applies to **every change, however small**, including Gradle, resource and documentation changes. If the build fails, the work is **not complete**. Fix the cause, don't stop there, and never report success.
 2. **All tests pass.** This covers the tests the task adds or touches and every existing test. Never delete, skip (`@Ignore`), or weaken a test or its assertions to get a green build.
 3. **The task's own acceptance criteria are met.** Requirements from the prompt or the GitHub work item come **on top of** these project-level criteria, never instead of them.
+4. **`CHANGELOG.md` has an entry for the issue**, written as §7 describes.
 
 Report results honestly. If something can't be made to pass, say so and quote the failing output rather than claiming the work is done.
 
@@ -152,7 +153,7 @@ Never archive a change in a separate PR after its implementation is merged.
 
    Then **move the issue's card to `In Progress`**, adding it to the board first if it isn't there yet.
 3. **Commit after each logical unit of work** with the `git-commit` skill, making one or more commits. Commit **only** when every criterion in §5 is met. Never commit while the build is failing or tests for the task are failing, and never bypass hooks (`--no-verify`).
-4. **When the task is complete**, and, for an OpenSpec implementation, after the change is archived as the last commit, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue, and on merge GitHub closes the issue and moves its card to `Done`.
+4. **When the task is complete**, the issue's entry is in `CHANGELOG.md` (§7) and, for an OpenSpec implementation, the change is archived as the last commit, push the branch and open a pull request into `develop`. The PR title is the issue title, and the body summarizes the change and contains `Closes #<n>`. That line links the PR to the issue, and on merge GitHub closes the issue and moves its card to `Done`.
    ```bash
    git push -u origin HEAD
    gh pr create --base develop --title "<issue title>" --body "<summary>
@@ -166,3 +167,58 @@ Never archive a change in a separate PR after its implementation is merged.
    gh project item-list 20 --owner JAYSH89 --format json -q '.items[] | select(.content.number == <n>) | .status'
    ```
 5. **Never** merge a pull request, push directly to `develop` or `master`, or force-push a branch other people may be using.
+
+## 7. Changelog
+
+`CHANGELOG.md` in the repository root lists every change, issue by issue, in words a non-technical business reader understands. Every issue's PR adds its own entry under `# Develop`, in that same PR. When review feedback changes what the PR does, update the entry too.
+
+### Format
+
+Each issue has exactly one entry: an impact tag, the issue number and a single line. New entries go at the top of `# Develop`.
+```markdown
+# Develop
+- [minor] #21: You can now log a meal and see it in today's list straight away
+- [none] #20: Automatic checks now catch problems before a change is accepted
+```
+A large change may use a title line with sub-bullets instead:
+```markdown
+# Develop
+- [minor] #22: Daily calorie overview
+  - See the total calories you have eaten today
+  - Browse back to earlier days to see what you ate then
+```
+
+### Impact tags
+
+| Tag | Use it for |
+|---|---|
+| `[none]` | Work users don't notice: tooling, refactors, tests, CI, documentation, agent skills and OpenSpec planning PRs |
+| `[patch]` | A fix for something users notice, without adding anything new |
+| `[minor]` | Something new or improved that users notice, which keeps working with what they already have |
+| `[major]` | A change users notice that breaks what they had before, such as removing a feature or changing how existing data behaves |
+
+### Tone of voice
+
+- Write for a business reader: say what changed for the user or the team, and why it matters.
+- Leave out class names, libraries, file paths and technical jargon.
+- Good: `- [none] #20: Automatic checks now catch problems before a change is accepted`
+- Bad: `- [none] #20: Add pr-checks.yml running testDebugUnitTest on PRs into develop`
+
+### Preparing a release
+
+When the user asks to prepare a release, treat it as a task under §6, with its own issue. Ask the user for the issue if there is none.
+
+1. **Work out the version.** The highest tag in `# Develop` sets the bump: `[major]` raises the major version, `[minor]` the minor version and `[patch]` the patch version. If every entry is `[none]`, bump the patch version. Start from the latest `# x.y.z` section, or propose `1.0.0` if there is none yet. Propose the version to the user and **wait for them to confirm it**.
+2. **Move the entries.** Move every entry under `# Develop`, tags included, into a new `# x.y.z` section placed directly below an empty `# Develop` and above the earlier releases. The release's own issue gets a `[none]` entry in that section as well.
+   ```markdown
+   # Develop
+
+   # 1.1.0
+   - [none] #30: Prepared release 1.1.0
+   - [minor] #22: Daily calorie overview
+
+   # 1.0.0
+   - [minor] #21: You can now log a meal and see it in today's list straight away
+   ```
+3. **Bump the app version.** Set `versionName` to `"x.y.z"` and increase `versionCode` by 1 in `app/build.gradle.kts`.
+4. **Open the PR into `develop`** as §6 describes. Merging `develop` into `master` is the user's job.
